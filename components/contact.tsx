@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import SectionHeading from "./section-heading";
 import { motion } from "framer-motion";
 import { useSectionInView } from "@/lib/hooks";
@@ -12,6 +12,7 @@ import CopyButton from "./copy-btn";
 export default function Contact() {
   const { ref } = useSectionInView("Contact");
   const email = "sachinviraj1998@gmail.com";
+  const [isPending, setIsPending] = useState(false);
 
   return (
     <motion.section
@@ -44,16 +45,20 @@ export default function Contact() {
       <form
         className="mt-10 flex flex-col dark:text-black"
         action={async (formData) => {
-          const { data, error } = await sendEmail(formData);
+          setIsPending(true);
 
-          console.log('form data', formData);
+          try {
+            const { error } = await sendEmail(formData);
 
-          if (error) {
-            toast.error(error);
-            return;
+            if (error) {
+              toast.error(error);
+              return;
+            }
+
+            toast.success("Email sent successfully!");
+          } finally {
+            setIsPending(false);
           }
-
-          toast.success("Email sent successfully!");
         }}
       >
         <input
@@ -71,7 +76,7 @@ export default function Contact() {
           required
           maxLength={5000}
         />
-        <SubmitBtn />
+        <SubmitBtn pending={isPending} />
       </form>
     </motion.section>
   );
